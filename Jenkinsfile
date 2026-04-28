@@ -2,17 +2,10 @@ pipeline {
     agent any
     environment {
         IMAGE="docker.io/wohus/wohus-fastapi"
-        TAG="$BUILD_NUMBER"
+        TAG="${BUILD_NUMBER}"
 
     }
     stages {
-        stage ('checkout') {
-            steps {
-                sh 'echo "Checking out from privet repo"'
-                git branch: 'main', credentialsId: 'admin', poll: false,
-                url: 'https://github.com/Inkho2020/wohus-fastapi.git'
-            }
-        }
         stage ('build') {
             steps {
                 sh 'echo "Build app container"'
@@ -26,8 +19,7 @@ pipeline {
                 usernameVariable: 'DOCKERHUB_USER')]) {
                 sh 'echo "Push build to dockerhub"'
                 sh 'echo "Login to Docker hub"'
-                sh 'echo "$DOCKERHUB_PWD" | docker login -u
-                "$DOCKERHUB_USER" --password-stdin'
+                sh 'echo "$DOCKERHUB_PWD" | docker login -u "$DOCKERHUB_USER" --password-stdin'
                 sh 'docker push "$IMAGE:$TAG"'
                 sh 'docker push "$IMAGE:latest"'
 }
@@ -45,6 +37,11 @@ pipeline {
             steps {
                 sh 'echo "Run and test app"'
                 sh 'sleep 2; echo "Open http://localhost:18000 to check app"'
+            }
+        }
+        stage ('cleanup') {
+            steps {
+                cleanWs()
             }
         }
     }
